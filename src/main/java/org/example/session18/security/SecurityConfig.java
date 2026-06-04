@@ -14,6 +14,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
+@org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 public class SecurityConfig {
     @Autowired
     private JwtAuthencationFilter jwtAuthencationFilter;
@@ -29,6 +30,10 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/api/v1/auth/**").permitAll();
+                    auth.requestMatchers(org.springframework.http.HttpMethod.GET, "/api/products/**").permitAll();
+                    auth.requestMatchers(org.springframework.http.HttpMethod.POST, "/api/products/**").hasAnyRole("ADMIN", "STAFF");
+                    auth.requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/products/**").hasAnyRole("ADMIN", "STAFF");
+                    auth.requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/products/**").hasAnyRole("ADMIN", "STAFF");
                     auth.anyRequest().authenticated();
                 })
                 .addFilterBefore(jwtAuthencationFilter, UsernamePasswordAuthenticationFilter.class);
